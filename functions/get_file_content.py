@@ -1,5 +1,20 @@
 import os
+from google.genai import types
 
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        description="Reads file and outputs its content.",
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path relative to working directory (Which will be bassed by default).",
+            ),
+        },
+        required=["file_path"],
+    ),
+)
 MAX_CHARS = 10000
 
 

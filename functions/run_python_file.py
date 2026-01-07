@@ -1,6 +1,29 @@
 import os
 import subprocess
 
+from google.genai import types
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        description="Runs a given python script in a working directory.",
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Directory path of the python script relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="Additional arguments necessary for each python script. These arguments can be read from the script help output, in case something goes wrong.",
+                items=types.Schema(
+                    type=types.Type.STRING, description="Python script arguments."
+                ),
+            ),
+        },
+    ),
+)
+
 
 def run_python_file(working_directory: str, file_path: str, args=[]):
     working_dir_abs = os.path.abspath(working_directory)
