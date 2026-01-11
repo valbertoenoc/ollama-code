@@ -1,54 +1,44 @@
 import argparse
-import os
-
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions_json
 
-load_dotenv()
-api_key = os.environ.get("GEMINI_API_KEY")
+from ollama import ChatResponse, chat
 
-if not api_key:
-    raise ValueError("API KEY not found.")
-
-client = genai.Client(api_key=api_key)
+# model = "functiongemma:270m"
+model = "ministral-3:3b"
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Chatbot")
-    ap.add_argument("user_prompt", type=str, help="User prompt")
-    ap.add_argument("--verbose", action="store_true", help="Enable verbose output")
+    ap = argparse.ArgumentParser(description="chatbot")
+    ap.add_argument("user_prompt", type=str, help="user prompt")
+    ap.add_argument("--verbose", action="store_true", help="enable verbose output")
     args = ap.parse_args()
 
     contents = args.user_prompt
-    messages = [types.Content(role="user", parts=[types.Part(text=contents)])]
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": contents},
+    ]
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        # model="gemini-2.5-flash-lite",
-        contents=messages,
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt, tools=[available_functions]
-        ),
+    response: ChatResponse = chat(
+        model, messages=messages, tools=available_functions_json
     )
 
-    if not response.usage_metadata:
-        raise RuntimeError("Failed API request")
+    if not response.done:
+        raise RuntimeError("failed api request")
 
     if args.verbose:
-        print(f"User prompt: {contents}")
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+        print(f"user prompt: {contents}")
+        print(f"prompt tokens: {response.prompt_eval_count}")
+        print(f"response tokens: {response.eval_count}")
 
-    function_calls = response.function_calls
-    if function_calls:
-        for function_call in function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
+    tools = response.message.tool_calls
+    if tools:
+        for tool in tools:
+            print(f"calling function: {tool.function.name}({tool.function.arguments})")
     else:
-        print(f"Response: {response.text}")
+        print(f"response: {response.message}")
 
 
 if __name__ == "__main__":

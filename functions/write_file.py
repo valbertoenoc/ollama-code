@@ -19,6 +19,28 @@ schema_write_file = types.FunctionDeclaration(
     ),
 )
 
+schema_json_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Writes content to a file.",
+        "parameters": {
+            "type": "object",
+            "required": ["file_path", "content"],
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Filename of the file to be written, relative to the working directory.",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Content to be written in the file.",
+                },
+            },
+        },
+    },
+}
+
 
 def write_file(working_directory: str, file_path: str, content: str):
     working_dir_abs = os.path.abspath(working_directory)

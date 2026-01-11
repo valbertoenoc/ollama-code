@@ -24,6 +24,31 @@ schema_run_python_file = types.FunctionDeclaration(
     ),
 )
 
+schema_json_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Runs a given python script in a working directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Directory path of the python script relative to the working directory.",
+                },
+                "args": {
+                    "type": "array",
+                    "description": "Additional arguments necessary for each python script. These arguments can be read from the script help output, in case something goes wrong.",
+                    "items": {
+                        "type": "string",
+                        "description": "Python script arguments.",
+                    },
+                },
+            },
+        },
+    },
+}
+
 
 def run_python_file(working_directory: str, file_path: str, args=[]):
     working_dir_abs = os.path.abspath(working_directory)

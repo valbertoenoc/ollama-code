@@ -15,6 +15,25 @@ schema_get_file_content = types.FunctionDeclaration(
         required=["file_path"],
     ),
 )
+
+schema_json_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "Reads file and outputs its content.",
+        "parameters": {
+            "type": "object",
+            "required": ["file_path"],
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path relative to working directory (Which will be bassed by default).",
+                },
+            },
+        },
+    },
+}
+
 MAX_CHARS = 10000
 
 
