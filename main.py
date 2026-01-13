@@ -7,7 +7,9 @@ from call_function import available_functions_json, available_functions_map
 from ollama import ChatResponse, chat
 
 # model = "functiongemma:270m"
-model = "ministral-3:3b"
+# model = "ministral-3:3b"
+# model = "qwen3-vl:4b"
+model = "llama3.1:latest"
 
 MAX_ITER = 20
 
