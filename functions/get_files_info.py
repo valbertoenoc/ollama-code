@@ -51,6 +51,7 @@ def get_files_info(working_directory: str, directory: str = "."):
         return
 
     print(f"listing directory: {target_dir}")
+    result = []
     for fname in os.listdir(target_dir):
         if fname in (".", ".."):
             continue
@@ -59,4 +60,7 @@ def get_files_info(working_directory: str, directory: str = "."):
         file_size = os.path.getsize(abs_fname)
         file_is_dir = os.path.isdir(abs_fname)
 
-        print(f"- {fname}: file_size:{file_size} bytes, is_dir={file_is_dir}")
+        ls_line = f"- {fname}: file_size:{file_size} bytes, is_dir={file_is_dir}"
+        result.append(ls_line)
+
+    return "\n".join(result)

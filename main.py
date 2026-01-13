@@ -1,7 +1,7 @@
 import argparse
 
 from prompts import system_prompt
-from call_function import available_functions_json
+from call_function import available_functions_json, available_functions_map
 
 from ollama import ChatResponse, chat
 
@@ -34,11 +34,21 @@ def main():
         print(f"response tokens: {response.eval_count}")
 
     tools = response.message.tool_calls
-    if tools:
-        for tool in tools:
-            print(f"calling function: {tool.function.name}({tool.function.arguments})")
-    else:
+    if not tools:
         print(f"response: {response.message}")
+        return
+
+    for tool in tools:
+        function_name = tool.function.name or ""
+        function_args = dict(tool.function.arguments) or {}
+        function_args["working_directory"] = "./calculator"
+        if function_to_call := available_functions_map.get(function_name):
+            print(f"calling function: {function_name}({function_args})")
+            print(f"arguments: {tool.function.name}({function_args})")
+            function_result = function_to_call(**function_args)
+            print(f"f -> {function_result}")
+        else:
+            print(f"function {function_name} not found.")
 
 
 if __name__ == "__main__":

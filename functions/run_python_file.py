@@ -88,5 +88,4 @@ def run_python_file(working_directory: str, file_path: str, args=[]):
         output_string += f"STDOUT: {completed_process.stdout}"
         output_string += f"STDERR: {completed_process.stderr}"
 
-    print(output_string)
     return output_string
